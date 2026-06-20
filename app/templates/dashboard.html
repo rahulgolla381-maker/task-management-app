@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TaskManager{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <!-- Stat Card: Total Tasks -->
+    <div class="col-12 col-sm-6 col-md-3">
+        <div class="custom-card stat-card total h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-secondary small fw-medium">Total Tasks</span>
+                <h3 class="mb-0 mt-1 fw-bold">{{ total_tasks }}</h3>
+            </div>
+            <div class="stat-icon text-primary bg-primary-light p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat Card: Completed -->
+    <div class="col-12 col-sm-6 col-md-3">
+        <div class="custom-card stat-card completed h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-secondary small fw-medium">Completed</span>
+                <h3 class="mb-0 mt-1 fw-bold">{{ completed_tasks }}</h3>
+            </div>
+            <div class="stat-icon text-success bg-success-light p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat Card: Pending -->
+    <div class="col-12 col-sm-6 col-md-3">
+        <div class="custom-card stat-card pending h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-secondary small fw-medium">Pending</span>
+                <h3 class="mb-0 mt-1 fw-bold">{{ pending_tasks }}</h3>
+            </div>
+            <div class="stat-icon text-warning bg-warning-light p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                <i class="bi bi-clock-history"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat Card: Overdue -->
+    <div class="col-12 col-sm-6 col-md-3">
+        <div class="custom-card stat-card overdue h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="text-secondary small fw-medium">Overdue</span>
+                <h3 class="mb-0 mt-1 fw-bold text-danger">{{ overdue_tasks }}</h3>
+            </div>
+            <div class="stat-icon text-danger bg-danger-light p-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if overdue_tasks > 0 %}
+<div class="alert alert-danger d-flex align-items-center gap-3 border-0 shadow-sm mb-4" role="alert">
+    <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+    <div>
+        You have <strong>{{ overdue_tasks }}</strong> overdue task(s). Keep up with your schedules!
+        <a href="{{ url_for('main.tasks', status='Pending') }}" class="alert-link text-decoration-underline ms-2">View pending tasks</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Overall Completion Progress -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="custom-card">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <h5 class="mb-0">Task Completion Rate</h5>
+                <span class="fw-bold text-primary">{{ completion_percentage }}%</span>
+            </div>
+            <div class="progress" style="height: 10px; border-radius: 30px; background-color: var(--border-color);">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
+                     role="progressbar" 
+                     style="width: {{ completion_percentage }}%; border-radius: 30px;" 
+                     aria-valuenow="{{ completion_percentage }}" 
+                     aria-valuemin="0" 
+                     aria-valuemax="100">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <!-- Pie/Doughnut Chart (Completed vs Pending) -->
+    <div class="col-12 col-md-6">
+        <div class="custom-card h-100">
+            <h5 class="card-title mb-4">Task Status Distribution</h5>
+            <div class="chart-container">
+                <canvas id="statusChart" 
+                        data-completed="{{ completed_tasks }}" 
+                        data-pending="{{ pending_tasks }}">
+                </canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bar Chart (Priority distribution) -->
+    <div class="col-12 col-md-6">
+        <div class="custom-card h-100">
+            <h5 class="card-title mb-4">Tasks by Priority</h5>
+            <div class="chart-container">
+                <canvas id="priorityChart" 
+                        data-low="{{ chart_priority.Low }}" 
+                        data-medium="{{ chart_priority.Medium }}" 
+                        data-high="{{ chart_priority.High }}">
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Tasks Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="custom-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0">Upcoming Tasks</h5>
+                <a href="{{ url_for('main.tasks') }}" class="btn btn-sm btn-outline-primary">View All Tasks</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr class="text-secondary">
+                            <th scope="col" style="border-bottom-width: 1px;">Task Title</th>
+                            <th scope="col" style="border-bottom-width: 1px;">Priority</th>
+                            <th scope="col" style="border-bottom-width: 1px;">Category</th>
+                            <th scope="col" style="border-bottom-width: 1px;">Due Date</th>
+                            <th scope="col" style="border-bottom-width: 1px; text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if upcoming_tasks %}
+                            {% for task in upcoming_tasks %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ task.title }}</div>
+                                        <div class="small text-secondary text-truncate" style="max-width: 300px;">{{ task.description or 'No description' }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge-priority {{ task.priority.lower() }}">{{ task.priority }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-category {{ task.category.lower() }}">{{ task.category }}</span>
+                                    </td>
+                                    <td>
+                                        {% if task.due_date %}
+                                            {% if task.due_date < today %}
+                                                <span class="text-danger fw-semibold"><i class="bi bi-calendar-x me-1"></i>{{ task.due_date | datetimeformat }}</span>
+                                            {% else %}
+                                                <span class="text-secondary"><i class="bi bi-calendar-event me-1"></i>{{ task.due_date | datetimeformat }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">No Date</span>
+                                        {% endif %}
+                                    </td>
+                                    <td align="right">
+                                        <form action="{{ url_for('main.toggle_task', id=task.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-success rounded-circle" title="Mark Completed" aria-label="Mark Completed">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-secondary">
+                                    <i class="bi bi-clipboard2-check fs-2 text-muted mb-2 d-block"></i>
+                                    No upcoming pending tasks. You are all caught up!
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

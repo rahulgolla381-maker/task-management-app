@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TaskManager{% endblock %}
+{% block header_title %}Account Access{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="custom-card shadow-lg">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary-light text-primary rounded-circle mb-3" style="width: 60px; height: 60px;">
+                    <i class="bi bi-shield-lock-fill fs-2"></i>
+                </div>
+                <h3 class="mb-1">Sign In</h3>
+                <p class="text-secondary small">Access your tasks and dashboard stats</p>
+            </div>
+            
+            <form action="{{ url_for('auth.login') }}" method="POST" class="needs-validation" novalidate>
+                <div class="mb-3">
+                    <label for="username_or_email" class="form-label">Username or Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0 ps-0" id="username_or_email" name="username_or_email" required placeholder="Enter username or email" autofocus>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted">
+                            <i class="bi bi-key"></i>
+                        </span>
+                        <input type="password" class="form-control border-start-0 ps-0" id="password" name="password" required placeholder="Enter password">
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">Log In</button>
+                </div>
+            </form>
+            
+            <hr class="text-muted opacity-25">
+            
+            <div class="text-center">
+                <span class="text-secondary small">Don't have an account?</span>
+                <a href="{{ url_for('auth.register') }}" class="text-primary small fw-semibold text-decoration-none ms-1">Create account</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
